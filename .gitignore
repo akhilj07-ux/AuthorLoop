@@ -1,15 +1,46 @@
 # Python virtual environment
 .venv/
+venv/
 
-# Python cache files
+# Python cache and generated files
 __pycache__/
 *.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Environment variables and secrets
 .env
+.env.*
+!.env.example
 
-# VS Code settings
+# Editor settings
 .vscode/
+.idea/
 
-# Pytest cache
-.pytest_cache/
+# Local SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Local backups
+*.backup
+*.backup-*
+*.bak
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+.vite/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

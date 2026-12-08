@@ -1,166 +1,206 @@
-
 # AuthorLoop
 
-### A Human-Guided Narrative Consistency Engine for Interactive Storytelling
+### A Human-in-the-Loop AI Narrative Consistency Engine for Interactive Storytelling
 
-AuthorLoop is an experimental Python project exploring how authors can maintain control over narrative consistency in interactive, AI-assisted storytelling.
+**Release: v1.0 Prototype** · Python / FastAPI / React / SQLite / Gemini
 
-The project aims to combine structured story-world modelling, narrative constraints, and eventually AI-generated narrative suggestions within a human-guided authoring workflow.
+AuthorLoop is an experimental interactive authoring application that explores how generative AI can support storytelling while preserving author control and narrative continuity. It combines a structured narrative-rule engine, persistent story management and a branch-aware AI authoring interface.
 
-**Current version:** v0.1 — Rule-Based Narrative Engine
+## Motivation
 
-> AI-generated storytelling and the interactive authoring interface are planned features and are not yet implemented.
+Long-running interactive stories can contain conflicting events, inconsistent character behaviour and information revealed too early. Branching narratives add another challenge: events from one storyline must not accidentally become part of another. AuthorLoop explores a human-guided approach in which AI proposes content, checks it against established context and supports revision, while the author decides what becomes canon.
 
-## Project Objectives
+## Features
 
-AuthorLoop is designed to explore several questions:
+| Capability | Description |
+| --- | --- |
+| Story and character management | Create persistent story worlds and character profiles. |
+| AI Narrative Studio | Generate scenes with creative instructions and a target length using Google Gemini. |
+| Human-guided revision | Edit, reject, revise and approve drafts; compare session versions. |
+| Consistency review | Receive AI-assisted findings with severity, evidence and suggested corrections. |
+| Narrative memory | Supply recent approved scenes and character profiles as generation context. |
+| Interactive Narrative Explorer | Explore animated narrative paths, create alternative and nested branches, and inspect inherited scenes. |
+| Branch-aware timeline | Read the approved history of a selected path. |
+| Persistent approval | Save approved scenes to the selected path and refresh its narrative memory. |
+| Structured rule engine | Validate character knowledge transfers, chapter order, event identity and author-defined revelation constraints. |
 
-- How can character knowledge be tracked across a developing narrative?
-- How can author-defined constraints prevent premature revelations?
-- How can a story engine detect inconsistent events?
-- How can AI-generated narrative suggestions be validated before an author accepts them?
-- How can authors retain creative control while using generative AI?
+## Authoring workflow
 
-## Current Features
+1. Create a story and its characters.
+2. Choose the main narrative or create an alternative branch from an existing scene.
+3. Open the selected timeline and enter the AI Narrative Studio.
+4. Provide creative direction and generate a draft.
+5. Assess continuity, review findings and revise or manually edit the draft.
+6. Approve and save the scene when satisfied. Only approved scenes become persistent narrative history.
 
-### Character Modelling
-Create characters with attributes including occupation, personality, background, motivation, secrets, and knowledge.
+```mermaid
+flowchart TD
+    A[Select story and narrative path] --> B[Retrieve approved history]
+    B --> C[Generate AI draft]
+    C --> D[Review consistency]
+    D --> E{Author decision}
+    E -->|Revise| F[Edit or request AI revision]
+    F --> D
+    E -->|Approve| G[Save scene to selected path]
+    E -->|Reject| H[Discard draft]
+    G --> B
+```
 
-### Knowledge Tracking
-Track facts known by individual characters and validate knowledge transfers between them.
+## Architecture
 
-### Narrative Constraints
-Define the earliest chapter in which a character may learn a particular fact.
+```mermaid
+flowchart LR
+    UI[React and Motion interface] --> API[FastAPI]
+    API --> R[Repositories]
+    R --> DB[(SQLite)]
+    API --> CTX[Narrative context service]
+    CTX --> R
+    CTX --> AI[Generation and consistency services]
+    AI --> GEM[Google Gemini API]
+    RULES[Structured narrative rule engine]
+```
 
-### Event Processing
-Process narrative events while enforcing:
-- Unique processed event IDs
-- Chronological chapter progression
-- Valid event participants
-- Participant membership for knowledge transfers
-- Existing knowledge requirements for information sharing
-- Author-defined knowledge constraints
+The structured rule engine is a separate foundation for validating explicit narrative events. The current prose authoring workflow uses AI-assisted consistency assessment; it does not automatically translate every generated scene into structured events or enforce every deterministic rule.
 
-### Atomic Event Processing
-Events are validated against a trial copy of the story world before their knowledge changes are committed.
+### Technology stack
 
-If validation fails, the event does not update character knowledge or processing history.
+- **Backend:** Python 3.13, FastAPI, Pydantic, Uvicorn
+- **Frontend:** React 19, Vite 8, Motion, CSS
+- **Storage:** SQLite
+- **AI:** Google Gemini via the Google Gen AI SDK
+- **Testing:** pytest, FastAPI test client and mocked AI service tests
+- **Version control:** Git and GitHub
 
-## Technology Stack
-
-- Python 3.13
-- Pydantic — Data models and validation
-- pytest — Automated testing
-- Git — Version control
-
-## Project Structure
+### Project structure
 
 ```text
 AuthorLoop/
 ├── app/
-│   ├── core/
-│   ├── models/
-│   │   ├── character.py
-│   │   ├── knowledge_transfer.py
-│   │   ├── narrative_constraint.py
-│   │   ├── narrative_event.py
-│   │   └── story_world.py
-│   └── services/
-├── tests/
-├── data/
-├── docs/
+│   ├── core/          # Configuration, database and AI exceptions
+│   ├── models/        # Narrative and validation models
+│   ├── repositories/  # Persistent story, character, scene and branch data
+│   ├── services/      # Narrative rules, context, generation and assessment
+│   └── main.py        # FastAPI application
+├── frontend/
+│   ├── src/
+│   │   └── components/ # Story workspace, explorer, timeline and studios
+│   └── package.json
+├── scripts/           # Development demonstrations
+├── tests/             # Automated backend tests
+├── .env.example
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
-## Getting Started
+## Getting started
 
-### 1. Clone the repository
+The prototype was developed on Windows 11 using Python 3.13 and Node.js 26. Use a compatible Node.js version for Vite 8. The commands below use PowerShell.
 
-```bash
-git clone https://github.com/YOUR_USERNAME/AuthorLoop.git
-cd AuthorLoop
-```
-
-Replace `YOUR_USERNAME` with the repository owner's GitHub username.
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows PowerShell:
+### 1. Clone and install backend dependencies
 
 ```powershell
+git clone https://github.com/akhilj07-ux/AuthorLoop.git
+cd AuthorLoop
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-### 3. Install dependencies
+### 2. Configure Gemini
 
-```bash
-python -m pip install pydantic pytest
+```powershell
+Copy-Item .env.example .env
 ```
 
-### 4. Run automated tests
+Open `.env` locally and configure:
 
-```bash
-python -m pytest -v
+```dotenv
+LLM_PROVIDER=gemini
+LLM_MODEL=gemini-3.5-flash-lite
+LLM_FALLBACK_MODEL=gemini-3.1-flash-lite
+GEMINI_API_KEY=YOUR_API_KEY
 ```
 
-The v0.1 development milestone includes 18 passing automated tests.
+Obtain a key from [Google AI Studio](https://aistudio.google.com/apikey). Model access and availability may vary; use supported Gemini model identifiers for your account. AI calls may incur provider charges. Never commit the actual `.env` file.
 
-## Example Narrative Scenario
+### 3. Start the backend
 
-In a fictional detective thriller set in Belfast:
+```powershell
+python -m uvicorn app.main:app --reload
+```
 
-- Sarah Collins, a journalist, knows a fact about a murder.
-- Alex Morgan, a detective, initially does not know that fact.
-- Sarah attempts to reveal the information to Alex.
-- An author-defined constraint prevents Alex from learning the fact before Chapter 5.
+- API: http://127.0.0.1:8000
+- Interactive API documentation: http://127.0.0.1:8000/docs
 
-AuthorLoop rejects an event that violates the constraint while allowing a valid revelation at the permitted chapter.
+The application initialises its local SQLite database on startup. A fresh installation starts without the developer's private demonstration database.
 
-This demonstrates how narrative rules can preserve story consistency.
+### 4. Start the frontend
 
-## Roadmap
+In a second PowerShell terminal, from the repository root:
 
-### v0.1 — Rule-Based Narrative Engine
-- [x] Character models
-- [x] Knowledge tracking
-- [x] Narrative events
-- [x] Knowledge-transfer validation
-- [x] Chapter-order validation
-- [x] Author-defined knowledge constraints
-- [x] Atomic event processing
-- [x] Automated tests
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
 
-### v0.2 — Human-in-the-Loop Authoring
-- [ ] Author approval and rejection workflow
-- [ ] Narrative event revision
-- [ ] Improved narrative consistency checks
+Open http://localhost:5173 and keep both servers running. Create a story and characters to begin. The development CORS configuration expects the local frontend on port 5173.
 
-### v0.3 — AI-Assisted Storytelling
-- [ ] Large language model integration
-- [ ] AI-generated narrative suggestions
-- [ ] Constraint-aware suggestion validation
+## Demonstration: The Hidden Letter
 
-### v0.4 — Interactive Prototype
-- [ ] User interface
-- [ ] Story-world editor
-- [ ] Save and reload stories
-- [ ] Evaluation and demonstration
+A mystery set in Victorian London follows private investigator Alex Morgan and journalist Sarah Collins. After discovering a silver key while trapped in an underground chamber, the author can explore alternative continuations:
 
-## Project Status
+- **Main narrative:** the original four approved scenes.
+- **The Escape:** the characters enter a concealed passage.
+- **The Investigation:** the characters examine secret correspondence.
+- **The Betrayal:** a nested branch inherited from The Investigation at scene five.
 
-AuthorLoop is an early-stage experimental prototype. It is not yet a complete AI storytelling application.
+```mermaid
+flowchart TD
+    M[Main: scenes 1–4] --> E[Escape: scene 5 — The Hidden Passage]
+    M --> I[Investigation: scene 5 — The Secret Correspondence]
+    I --> W[Investigation: scene 6 — The Wax Seal]
+    I --> B[Betrayal: fork at scene 5]
+```
 
-Its current focus is establishing a reliable narrative consistency foundation that can support future human-guided AI authoring.
+In a live authoring experiment, The Wax Seal was generated and approved through the branch-aware interface, and the memory panel subsequently displayed six approved scenes. The nested branch is designed to inherit only history up to its fork point, not subsequent parent scenes.
+
+## Testing and observed results
+
+```powershell
+python -m pytest -q
+npm --prefix frontend run build
+```
+
+Development verification on 8 December 2026:
+
+| Check | Observed result |
+| --- | --- |
+| Backend automated tests | 238 passed in 12.46 seconds |
+| Frontend production build | Successful; 451 modules transformed in 1.24 seconds |
+| Live AI authoring example | 193 words against a 200-word target |
+| Last AI call in that example | 3.85 seconds; 1,823 tokens reported |
+| Updated narrative memory | Six approved scenes, zero omitted |
+
+Backend coverage includes data models, structured event processing, repositories, API behaviour, branch inheritance and isolation, narrative context and AI service behaviour. The frontend has been exercised manually. These figures are observations from the development environment, not performance benchmarks or evidence of exhaustive correctness.
+
+## Limitations and research direction
+
+- AI consistency assessments are advisory and may miss contradictions or report false positives. The author retains the final decision.
+- Narrative memory is bounded to up to ten recent complete scenes and 30,000 narrative characters; older context may be omitted.
+- Character profiles are shared across branches; persistent branch-specific character knowledge and state are not yet implemented.
+- Draft revision history is session-based; approved scenes are persisted.
+- The prototype is designed for local, single-user development, not authenticated multi-user production deployment.
+- AI requests send selected story context to an external provider. Separate character secret fields are excluded, but approved prose may contain sensitive details.
+- Fresh-install reproducibility, automated frontend coverage and formal evaluation of narrative consistency remain future validation work.
+
+Potential research directions include comparing rule-based and AI-assisted consistency checks, evaluating author agency and studying how branch-aware context affects narrative coherence in interactive games.
 
 ## Author
 
-Akhil Javvadi
-
+**Akhil Javvadi**  
 MSc Business Analytics — Queen's University Belfast
 
-Interests: Artificial Intelligence, Machine Learning, Data Analytics, and Human-AI Collaboration.
+Research interests: artificial intelligence, machine learning, data analytics and human–AI collaboration.
+
+AuthorLoop is an independent experimental portfolio and research prototype.
