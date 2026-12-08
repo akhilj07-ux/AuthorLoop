@@ -93,6 +93,52 @@ AuthorLoop/
 └── README.md
 ```
 
+## Technology selection and architectural design decisions
+
+The stack is suited to a local, research-oriented prototype that prioritises author control, narrative continuity, maintainability and rapid iteration. The following rationale explains the suitability and trade-offs of the implemented design; it is not a record of formal comparative benchmarking.
+
+### Technology selection
+
+| Technology | Rationale |
+| --- | --- |
+| Python | Readable implementation and a mature AI ecosystem support rapid experimentation with narrative logic and language models. |
+| FastAPI and Uvicorn | A lightweight API-focused backend with automatic OpenAPI documentation, typed request validation and a separate application server. |
+| Pydantic | Explicit data schemas and validation help maintain reliable character models, narrative constraints and structured AI assessment responses. |
+| React | Reusable components and state-driven rendering support interactive drafts, character management and narrative exploration. |
+| Vite | Fast development feedback and a straightforward production build workflow. |
+| Motion | Animated transitions and visual feedback support exploration of branching narratives. |
+| CSS | Direct control over the visual identity and responsive layouts without an additional styling framework. |
+| SQLite | Embedded relational storage provides persistence and transactions without a separate database server. |
+| Google Gemini and Google Gen AI SDK | Direct model access supports contextual generation, revision and consistency assessment while allowing explicit control of prompts and error handling. |
+| pytest | Repeatable regression tests, parameterisation and mocked AI calls support verification without requiring live model access for every test. |
+| Git and GitHub | Version history, traceability and tagged milestones support reproducibility and public presentation. |
+
+### Architectural decisions
+
+| Decision | Rationale |
+| --- | --- |
+| Modular backend and repository pattern | Separate persistence, validation, narrative logic and API responsibilities to make components easier to maintain and test. |
+| Human-in-the-loop approval | Keep generated drafts separate from approved narrative history so the author retains creative authority. |
+| Branch-specific context | Retrieve the selected path's approved history rather than mixing alternative storylines. This isolates retrieved context but does not guarantee that the model will never hallucinate. |
+| Inherited branch history | Store branch-specific scenes separately and resolve inherited history at the fork point, avoiding duplication of shared scenes. |
+| Bounded narrative memory | Limit prompt growth and processing overhead using a chronological suffix of approved scenes; older events may be omitted. |
+| Configurable model fallback | Attempt an alternative model when the primary model is temporarily unavailable; fallback cannot guarantee service availability. |
+| Structured rules and AI-assisted assessment | Explore complementary approaches to explicit event validation and prose-level continuity review. These remain separate validation mechanisms in this prototype. |
+| Environment-based configuration | Keep credentials outside version control and allow model settings to change without modifying application code. |
+| Local-first deployment | Reduce infrastructure and operational complexity during development while retaining persistent local story data. AI inference still requires an external provider. |
+
+### Alternatives and trade-offs
+
+| Implemented approach | Alternative and trade-off |
+| --- | --- |
+| SQLite | PostgreSQL would be a candidate for concurrent multi-user workloads and centralised deployment, at the cost of additional infrastructure. |
+| FastAPI | Django provides broader integrated web application facilities; an API-focused framework keeps this prototype's backend relatively small. |
+| Direct Gemini SDK | An orchestration framework such as LangChain could support more complex model workflows, but adds abstractions and dependencies that are not required for the current workflow. |
+| Chronological context retrieval | Vector-based retrieval could help recover relevant older events in longer stories, but would introduce indexing and retrieval complexity and would still need branch-aware filtering. |
+| Modular monolithic backend | Microservices could support independent deployment and scaling, but would add network, coordination and operational complexity without a demonstrated need at this stage. |
+
+These choices favour simplicity and testability at prototype scale. Future architectural changes should be guided by measured narrative quality, usability, reliability and workload requirements rather than assumptions about technology superiority.
+
 ## Getting started
 
 The prototype was developed on Windows 11 using Python 3.13 and Node.js 26. Use a compatible Node.js version for Vite 8. The commands below use PowerShell.
